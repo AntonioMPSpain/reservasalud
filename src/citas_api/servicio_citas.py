@@ -176,12 +176,15 @@ class ServicioCitas:
     def historial(self, telefono):
         tel = telefono.replace(" ", "")
         with self.engine.connect() as conn:
+            
             filas = conn.execute(
                 text(
                     "SELECT id, profesional_id, especialidad, inicio, fin, estado FROM citas"
-                    f" WHERE telefono = '{tel}' ORDER BY inicio"
-                )
+                    " WHERE telefono = :t ORDER BY inicio"
+                ),
+                {"t": tel},
             ).all()
+            
             resultado = []
             for f in filas:
                 nombre = conn.execute(
