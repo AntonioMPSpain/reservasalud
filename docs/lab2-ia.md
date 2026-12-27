@@ -9,7 +9,38 @@ Donde lo use: Después de cada sesión
 Proposito: Ahorrar tiempo en crear bitácora
 Que hace: Me deja los huecos para rellenar en la bitacora
 
+## Entrada 2
 
+- **Herramienta:** Gemini 
+- **Prompt (literal, copiado tal cual):**
+  genera las pruebas de "tests/caracterizacion/test_reservar.py"
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `tests/caracterizacion/test_reservar.py`
+- **Dónde lo usé (parte, archivo o pregunta):** Parte E, Paso E.2, `tests/caracterizacion/test_reservar.py`
+- **Propósito (para qué lo necesitaba):** implementar las pruebas de caracterización del flujo de reserva de citas, validaciones 422, 409, SMS y el comportamiento actual ante solapamiento en cardiología
+- **Qué hace (con mis palabras; línea a línea si es corto):** comprueba que una cita de cardiología dura 45 minutos, que al repetir hora se asigna el siguiente profesional libre y devuelve 409 cuando no queda ninguno, que se normaliza el teléfono y se envía el SMS correcto por Mailpit, que 6 casos inválidos parametrizados devuelven 422 sin enviar SMS, y fija el comportamiento heredado actual ante el solapamiento 10:00/10:15 en cardiología.
+- **Evidencia de ejecución:** salida en verde de `pytest -m caracterizacion -v` guardada en la evidencia `E6` (`docs/evidencias/lab2/E6_*.txt`)
+
+## Entrada 3
+
+- **Herramienta:** Gemini 
+- **Prompt (literal, copiado tal cual):**
+  genera las pruebas de "tests/caracterizacion/test_horario.py"
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `tests/caracterizacion/test_horario.py`
+- **Dónde lo usé (parte, archivo o pregunta):** Parte E, Paso E.3, `tests/caracterizacion/test_horario.py`
+- **Propósito (para qué lo necesitaba):** implementar las pruebas parametrizadas de partición de equivalencia y valores límite (EP/BVA) del horario de consulta, fin de semana y reserva de cardiología a las 19:30
+- **Qué hace (con mis palabras; línea a línea si es corto):** probar los valores límite del horario de consulta (apertura en 07:45, 08:00 y 08:15; cierre en 19:15, 19:30 y 19:45, además de minutos que no son múltiplos de 15). También verifica que se devuelve 422 en fin de semana y que una cita de cardiología a las 19:30 se acepta y finaliza a las 20:15.
+- **Evidencia de ejecución:** salida en verde de `pytest -m caracterizacion -v` guardada en la evidencia `E6` (`docs/evidencias/lab2/E6_*.txt`)
+
+## Entrada 4
+
+- **Herramienta:** Gemini 
+- **Prompt (literal, copiado tal cual):**
+  genera las pruebas de "tests/caracterizacion/test_cancelar_historial.py"
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `tests/caracterizacion/test_cancelar_historial.py`
+- **Dónde lo usé (parte, archivo o pregunta):** Parte E, Paso E.4, `tests/caracterizacion/test_cancelar_historial.py`
+- **Propósito (para qué lo necesitaba):** implementar las pruebas de caracterización de cancelación de citas, historial de paciente y listado de especialidades
+- **Qué hace (con mis palabras; línea a línea si es corto):** Cubre la cancelación, el historial y las especialidades: comprueba que cancelar con más de 24 h devuelve 204 y envía SMS, que cancelar dos veces devuelve 409 y un ID inexistente 404, y que al cancelar se libera el hueco para otra reserva. En el historial verifica el orden y estado de las citas y que un paciente sin citas recibe una lista vacía, comprobar el listado devuelto por /especialidades
+- **Evidencia de ejecución:** salida en verde de `pytest -m caracterizacion -v` guardada en la evidencia `E6` (`docs/evidencias/lab2/E6_*.txt`)
 <!--
 Si usáis IA: borrad la línea «No he usado IA.» y copiad el bloque de abajo una vez por cada uso,
 numerando las entradas (## Entrada 1, ## Entrada 2…). La entrada de ejemplo sin tocar no cuenta.
