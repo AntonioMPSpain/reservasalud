@@ -107,6 +107,35 @@ Navegador / curl  ──►  main.py (FastAPI)  ──►  ServicioCitas
 
 ## Sesión 2 (Partes D a F)
 
+### Parte D — Plan de ACS v0.1 y ADR-0001
+- Plan redactado en `docs/quality/PLAN-ACS.md` (v0.1, requisitos `RC-1` a `RC-5`, gates `G0–G6` y riesgos) y decisión de refactorización en `docs/adr/0001-arquitectura-hexagonal.md` ([PR #9](https://github.com/AntonioMPSpain/reservasalud/pull/9)).
+
+### Parte E — Pruebas de caracterización y corrección de la inyección SQL
+- Suite de caracterización en `tests/caracterizacion/` ([PR #11](https://github.com/AntonioMPSpain/reservasalud/pull/11), evidencia `E6`). El comportamiento actual ante solapamiento de cardiología (`10:00` y `10:15` asignadas a la misma profesional) se fijó como caracterización y se abrió un Issue aparte sin corregirlo todavía.
+
+#### Partición de equivalencia y valores límite del horario (Paso E.3)
+
+| Clase de equivalencia de la hora de inicio | ¿Válida o no válida? | Representante elegido |
+|---|---|---|
+| Antes de la apertura | No válida (`422`) | `07:45` |
+| Dentro del horario, en múltiplos de 15 minutos | Válida (`201`) | `08:15` / `10:00` |
+| Después del último inicio permitido | No válida (`422`) | `19:45` |
+| Minuto que no es múltiplo de 15 | No válida (`422`) | `10:10` |
+| Sábado o domingo | No válida (`422`) | Sábado `10:00` |
+
+| Límite | Valor justo debajo | Valor en el límite | Valor justo encima |
+|---|---|---|---|
+| Apertura (`08:00`, paso 15 min) | `07:45` (`422`) | `08:00` (`201`) | `08:15` (`201`) |
+| Último inicio (`19:30`, paso 15 min) | `19:15` (`201`) | `19:30` (`201`) | `19:45` (`422`) |
+
+- **Pregunta incómoda (cardiología a las `19:30`):** La API la acepta con 201 porque solo comprueba que la hora de inicio no pase de 19:30, sin verificar cuándo acaba; como cardiología dura 45 minutos, la cita termina a las 20:15.
+- **Regla de las 24 horas en `cancelar` (Paso E.4):** Hoy no se puede probar de forma determinista porque cancelar llama directamente a datetime.now(), lo que hace que el resultado dependa de la hora real del sistema.
+- **Corrección de la inyección SQL (Paso E.5):** prueba en rojo (`E7a`), consulta parametrizada con `:t` y verificación en verde (`E7b` y `E6`) 
+
+### Parte F — Revisión estructural, auditoría IA y revisiones (Paso F.4)
+- Revisión SOLID propia y auditoría de 8 comentarios de la revisión de la IA (`E8_revision-ia.md`) documentadas en `docs/revision-estructural.md` ([PR #15](https://github.com/AntonioMPSpain/reservasalud/pull/15)).
+- **Resumen de la comparación de revisiones (Paso F.3):**Ambas revisiones coincidieron en los problemas principales de SOLID y DRY, aunque la IA añadió detalles técnicos
+
 ## Sesión 3 (Partes G y H)
 
 ## Sesión 4 (Partes I y J)
