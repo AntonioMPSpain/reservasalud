@@ -2,7 +2,13 @@ He leído la política de uso de IA de la asignatura.
 
 # Declaración de uso de IA · Lab 2 · E006
 
-No he usado IA.
+## Entrada 1
+Herramienta: Gemini
+Prompt: Creame el esqueleto en bitacora y rellename lo que puedas rellenar 
+Donde lo use: Después de cada sesión
+Proposito: Ahorrar tiempo en crear bitácora
+Que hace: Me deja los huecos para rellenar en la bitacora
+
 
 <!--
 Si usáis IA: borrad la línea «No he usado IA.» y copiad el bloque de abajo una vez por cada uso,
