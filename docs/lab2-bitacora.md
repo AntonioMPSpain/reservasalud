@@ -1,9 +1,109 @@
 # Bitácora del Lab 2 · ReservaSalud
 
-Una entrada por sesión: qué hice, qué medí, qué me bloqueó y cómo lo resolví.
-Las cifras que pide la guía se copian aquí; el anexo de evidencias las referencia.
-
 ## Sesión 1 (Partes 0 a C)
+
+### Parte 0 — Entorno del equipo
+
+Salidas obtenidas en WSL2 Ubuntu 24.04 (evidencia `E1`):
+
+```text
+Python 3.12.3
+Docker version 29.10.2, build 57d3ebd
+Docker Compose version v5.8.1
+GNU Make 4.3
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+```
+
+- **Versión de Docker Compose y motivo de pedir 2.x o posterior:** La guía pide la versión 2.x o posterior porque a partir de esa rama se sustituyó el antiguo binario en Python (docker-compose v1, ya obsoleto y sin soporte) por el plugin oficial en Go (docker compose), que soporta la especificación moderna de Compose
+
+### Parte A — Repositorio, protección de `main` y política de IA
+
+- Repositorio público creado en `AntonioMPSpain/reservasalud` con los 15 commits iniciales y etiqueta `lab2-inicio`.
+- Plantilla de PR, Dependabot, revisor (`antoniompucam`) y ruleset `main protegida` (evidencias `E2` y `E2b`).
+- **Política de uso de IA (sección 4.5):** La política distingue ambos casos para asegurar la autoría técnica, mantener un historial de Git que refleje decisiones propias de ingeniería.
+
+### Parte B — Puesta en marcha y dominio
+
+- Servicios arrancados con Docker Compose (puertos locales `18000` API, `18025` Mailpit, `15432` PostgreSQL, `11025` SMTP). Reserva, historial y SMS comprobados en evidencia `E3`.
+
+#### Reglas de negocio encontradas en `src/citas_api/servicio_citas.py` (Paso B.3)
+
+**`reservar`:**
+- Especialidad no incluida en `DURACIONES` → `422` · `"Especialidad desconocida"`
+- Falta `paciente` o `telefono` → `422` · `"Faltan datos del paciente"`
+- Teléfono (sin espacios y sin `+` inicial) no numérico o longitud < 9 → `422` · `"Teléfono no válido"`
+- Fecha `inicio` no válida en formato ISO → `422` · `"Fecha no válida"`
+- `inicio < datetime.now()` → `422` · `"No se puede reservar en el pasado"`
+- Sábado o domingo (`weekday() >= 5`) → `422` · `"La consulta no abre en fin de semana"`
+- Minuto no múltiplo de 15 o segundos distintos de 0 → `422` · `"Las citas empiezan cada 15 minutos"`
+- Hora anterior a `08:00` o posterior a `19:30` → `422` · `"Fuera del horario de consulta"`
+- Duración: `45 min` para `cardiologia`, `30 min` para `dermatologia` y `medicina_general`
+- Todos los profesionales de esa especialidad ocupados a esa hora → `409` · `"No hay profesionales libres"`
+
+**`cancelar`:**
+- ID de cita no encontrado → `404` · `"La cita no existe"`
+- Estado distinto de `"activa"` → `409` · `"La cita ya estaba cancelada"`
+- `inicio < datetime.now()` → `409` · `"La cita ya ha pasado"`
+- `inicio - datetime.now() < 24 h` → `409` · `"Solo se puede cancelar con 24 horas de antelación"`
+
+- **Pruebas de rechazo realizadas en `/docs`:** 
+
+    1. Especialidad no registrada ("alergología") → 422 Unprocessable Entity ("Especialidad desconocida").
+    2. Fecha en sábado o domingo → 422 Unprocessable Entity ("La consulta no abre en fin de semana").
+    3. Varias reservas a la misma hora en una especialidad sin más profesionales libres → 409 Conflict ("No hay profesionales libres").
+
+#### Mapa de componentes (Paso B.4)
+
+```text
+Navegador / curl  ──►  main.py (FastAPI)  ──►  ServicioCitas
+                                                  ├──► [ROJA] PostgreSQL (create_engine)
+                                                  ├──► [ROJA] SMTP / Mailpit (smtplib.SMTP)
+                                                  └──► [ROJA] Reloj del sistema (datetime.now())
+```
+
+- **Flechas rojas y consecuencias para las pruebas:** De ServicioCitas salen 3 flechas rojas hacia dependencias externas acopladas directamente en la lógica de negocio: PostgreSQL (create_engine), el servidor SMTP / Mailpit (smtplib.SMTP) y el reloj del sistema (datetime.now()). Esto hace imposible probar reservar de forma unitaria sin arrancar Docker, ya que cualquier ejecución intenta conectarse a una base de datos real, enviar notificaciones por red y depende de la fecha y hora actuales del equipo, volviendo las pruebas lentas, frágiles y no deterministas.
+
+### Parte C — Diagnóstico y línea base (evidencias `E4` y `E5`)
+
+#### C.1 — Línea base en SonarQube Cloud (`main`, evidencia `E4`)
+
+| Medida (dónde está) | Valor | Qué dice |
+|---|---|---|
+| Lines of Code (Overview) | `431` | Tamaño real del código fuente analizado (sin comentarios ni líneas en blanco); es una base de código pequeña. |
+| Maintainability rating y nº de issues (Overview) | `A` · `25` | El código tiene buena legibilidad general, aunque acumula varios avisos menores |
+| Technical Debt (Measures → Maintainability) | `36 min` | Tiempo estimado por SonarQube para corregir todos los problemas de mantenibilidad detectados. |
+| Technical Debt Ratio (Measures → Maintainability) | `0.3 %` | Porcentaje que representa esa deuda respecto al coste estimado de desarrollar todo el proyecto desde cero. |
+| Security issues y Security Hotspots (Overview) | `7` issues · `0` hotspots | Existen 7 vulnerabilidades confirmadas en el código que deben corregirse antes de pasar a producción. |
+| Duplications (Overview) | `0.0 %` | No se detectan bloques de código duplicados . |
+
+#### C.2 — Complejidad ciclomática `V(G)`
+
+- **Cálculo manual de `ServicioCitas.cancelar`:** tiene 4 sentencias `if` (sin `for`, `while` ni `except`) → $P = 4 \Rightarrow V(G) = P + 1 = 4 + 1 = 5$ (coincide con Ruff).
+- **Valores de Ruff (`--select C901 --config 'lint.mccabe.max-complexity=1'`):** `reservar = 13`, `cancelar = 5`, `crear_tablas = 3`, `historial = 2` (`__init__ = 1`).
+- **Pruebas posibles hoy en `cancelar` sin controlar el reloj y umbral de `V(G)` propuesto para código nuevo:** Sin poder controlar el reloj, solo se pueden escribir 2 pruebas deterministas para cancelar: cancelar una cita cuyo ID no existe (404) y cancelar una cita que ya estaba cancelada. Para código nuevo propongo un umbral de $V(G) <7 , ya que obliga a dividir funciones largas en unidades con una sola responsabilidad, facilita la lectura y permite cubrir todos los caminos posibles con pocos tests.
+
+#### C.3 — Hotspots y *bus factor* (evidencia `E5`)
+
+| Archivo | Cambios (commits) | Suma de V(G) de sus funciones | Cambios × V(G) |
+|---|---:|---:|---:|
+| `src/citas_api/servicio_citas.py` | 10 | 24 *(1 + 3 + 13 + 5 + 2)* | 240 |
+| `src/citas_api/main.py` | 3 | 5 *(5 rutas × 1)* | 15 |
+
+- **Autores en `servicio_citas.py`:** Marta Ruiz (`8` commits, `80 %`) y Óscar Lema (`2` commits, `20 %`).
+- **Commits iniciales con Conventional Commits:** `4` de `15` (`chore:`, `feat(dominio):`, `docs:`, `fix:`).
+- **Interpretación (*hotspot* y *bus factor*):** El hotspot claro del repositorio es src/citas_api/servicio_citas.py, con un índice de 240 frente a 15 de main.py (16 veces mayor), al concentrar tanto el mayor número de modificaciones como casi toda la complejidad ciclomática. Además, el 80 % de sus commits son de una sola persona, lo que deja un bus factor = 1: si no está disponible, el equipo pierde el conocimiento del sistema. Por último, solo 4 de 15 commits siguen Conventional Commits, lo que dificulta entender el historial de cambios y automatizar tareas.
+
+#### C.4 — Ratio de deuda técnica
+
+- Datos de `E4`: $L = 431$ líneas, $D = 36\text{ min}$, $c = 30\text{ min/línea}$.
+- Coste de desarrollo estimado: $30 \times 431 = 12\,930\text{ min}$.
+- $\text{Ratio} = \dfrac{36}{12\,930} \approx 0{,}002784 = 0{,}28\,\% \approx 0{,}3\,\% \Rightarrow$ **Calificación A** ($\le 5\,\%$), coincide con `sqale_debt_ratio = 0.3` de SonarQube.
+- **Interpretación (paso 6):** La calificación A no refleja el miedo real del equipo a modificar el código. El ratio diluye los 36 minutos de deuda entre las 431 líneas totales y solo evalúa problemas locales de mantenibilidad, pero no captura los riesgos críticos vistos en C.2 y C.3: el fuerte acoplamiento a infraestructura externa (3 flechas rojas), la alta complejidad de reservar, la concentración del conocimiento en una sola persona (bus factor = 1) y la falta de pruebas automatizadas que protejan frente a regresiones.
+
+#### C.5 — Vulnerabilidad en `historial` y borrador de *Security Advisory*
+
+- **Severidad asignada, plazo del plan de ReservaSalud y detección en SonarQube Cloud:** Asigno una severidad Alta, ya que el endpoint historial permite consultar citas y datos privados de cualquier paciente sin autenticación. Según el plan de ReservaSalud, esto exige un plazo máximo de resolución de 7 días para severidad alta. En C.1, SonarQube Cloud la detectó. Mensaje: SQL Injection via HTTP request in ServicioCitas.historial().
+
 
 ## Sesión 2 (Partes D a F)
 
