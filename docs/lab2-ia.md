@@ -8,6 +8,9 @@ Prompt: Creame el esqueleto en bitacora y rellename lo que puedas rellenar
 Donde lo use: Después de cada sesión
 Proposito: Ahorrar tiempo en crear bitácora
 Que hace: Me deja los huecos para rellenar en la bitacora
+Código recibido: no aplica
+Evidencia de ejecución: Plantilla lab2-bitacora
+
 
 ## Entrada 2
 
@@ -41,6 +44,15 @@ Que hace: Me deja los huecos para rellenar en la bitacora
 - **Propósito (para qué lo necesitaba):** implementar las pruebas de caracterización de cancelación de citas, historial de paciente y listado de especialidades
 - **Qué hace (con mis palabras; línea a línea si es corto):** Cubre la cancelación, el historial y las especialidades: comprueba que cancelar con más de 24 h devuelve 204 y envía SMS, que cancelar dos veces devuelve 409 y un ID inexistente 404, y que al cancelar se libera el hueco para otra reserva. En el historial verifica el orden y estado de las citas y que un paciente sin citas recibe una lista vacía, comprobar el listado devuelto por /especialidades
 - **Evidencia de ejecución:** salida en verde de `pytest -m caracterizacion -v` guardada en la evidencia `E6` (`docs/evidencias/lab2/E6_*.txt`)
+
+## Entrada 5
+Herramienta: Gemini (Neon)
+Prompt (literal, copiado tal cual): Actúa como revisor senior de código Python. Revisa este archivo como si fuera un Pull Request. Para cada problema indica: línea, principio o regla que incumple, gravedad (alta, media, baja) y una propuesta concreta de cambio. Incluye diseño (SOLID), seguridad, pruebas y estilo.
+Código recibido (el fragmento, o la ruta del archivo donde está): no aplica (texto de revisión guardado sin retocar en docs/evidencias/lab2/E8_revision-ia.md)
+Dónde lo usé (parte, archivo o pregunta): Parte F, Pasos F.2 y F.3 (docs/evidencias/lab2/E8_revision-ia.md y docs/revision-estructural.md)
+Propósito (para qué lo necesitaba): obtener la revisión asistida por IA sobre src/citas_api/servicio_citas.py que pide el Paso F.2 para compararla con mi revisión estructural y auditar sus comentarios
+Qué hace (con mis palabras; línea a línea si es corto): genera 14 observaciones de revisión sobre servicio_citas.py (SOLID, acoplamiento, concurrencia, N+1, fechas, seguridad, testabilidad y estilo) que luego audité contrastando 8 de ellas con el código real y las pruebas de caracterización en docs/revision-estructural.md
+Evidencia de ejecución: docs/evidencias/lab2/E8_revision-ia.md y tabla de auditoría en docs/revision-estructural.md
 <!--
 Si usáis IA: borrad la línea «No he usado IA.» y copiad el bloque de abajo una vez por cada uso,
 numerando las entradas (## Entrada 1, ## Entrada 2…). La entrada de ejemplo sin tocar no cuenta.
