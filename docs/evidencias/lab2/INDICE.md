@@ -14,3 +14,5 @@
 | E8 | Revisión estructural generada por IA sin retocar y su auditoría | [E8_revision-ia.md](E8_revision-ia.md) | `PR #15` | [PR #15](https://github.com/AntonioMPSpain/reservasalud/pull/15) || E9 | Refactorización por pasos y caracterización en verde sin el servicio heredado | [E9_20261228T184219Z.txt](E9_20261228T184219Z.txt) | `904a50c` |  |
 | E10a | Medición: cinco ejecuciones de cada suite | [E10a_20261228T225234Z.txt](E10a_20261228T225234Z.txt) | `fa79b0d` |  |
 | E10b | Pruebas unitarias en verde con Docker parado | [E10b_20261228T225408Z.txt](E10b_20261228T225408Z.txt) | `fa79b0d` |  |
+| E11a | Prueba de fuego: dos contratos rotos | [E11a_20261228T231417Z.txt](E11a_20261228T231417Z.txt) | `931ffdc` |  |
+| E11b | Tres contratos de arquitectura cumplidos | [E11b_20261228T231542Z.txt](E11b_20261228T231542Z.txt) | `931ffdc` |  |
