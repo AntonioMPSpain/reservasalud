@@ -75,6 +75,17 @@ Evidencia de ejecución: docs/evidencias/lab2/E8_revision-ia.md y tabla de audit
 - **Propósito (para qué lo necesitaba):** implementar los tres adaptadores concretos que cumplen los puertos del dominio (`RepositorioCitas`, `Notificador` y `Reloj`) usando consultas SQL parametrizadas y `with smtplib.SMTP(...)`
 - **Qué hace (con mis palabras; línea a línea si es corto):** Implementa los tres adaptadores concretos que cumplen los puertos del dominio: RepositorioCitasSQL gestiona la persistencia en PostgreSQL mediante SQLAlchemy usando consultas parametrizadas; NotificadorSMTP envía los correos/SMS de confirmación y cancelación cerrando la conexión de forma segura; y RelojSistema implementa el puerto del reloj devolviendo la hora actual.
 - **Evidencia de ejecución:** comprobación de importación, `ruff check src/citas_api/adaptadores/` y suite de caracterización en verde tras retirar `servicio_citas.py` (evidencia `E9`)
+
+## Entrada 8
+
+- **Herramienta:** Gemini 
+- **Prompt (literal, copiado tal cual):**
+  Generame las pruebas test_casos_de_uso.py y test_api.py
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `tests/unit/test_casos_de_uso.py` y `tests/unit/test_api.py`
+- **Dónde lo usé (parte, archivo o pregunta):** Parte G, Paso G.7, carpeta `tests/unit/`
+- **Propósito (para qué lo necesitaba):** implementar las pruebas unitarias con dobles (`RepositorioEnMemoria`, `NotificadorEspia` y `RelojFijo`) sin Docker, cubriendo los casos de uso, los valores límite de la regla de 24 h y la traducción de errores en la API
+- **Qué hace (con mis palabras; línea a línea si es corto):** test_casos_de_uso.py prueba los casos de uso con dobles en memoria sin Docker: comprueba que cuando no hay disponibilidad no se envía SMS, que fallan las cancelaciones de citas inexistentes, pasadas o ya canceladas, los valores límite de la regla de 24 h usando RelojFijo, y la consulta del historial. test_api.py monta la app de FastAPI en memoria con esos mismos dobles para verificar que los errores de dominio se traducen correctamente a los códigos HTTP 404, 422 y 409.
+- **Evidencia de ejecución:** salida en verde de `pytest -m "not caracterizacion" -v` sin Docker en la evidencia `E10b` (`docs/evidencias/lab2/E10b_*.txt`) y medición en `E10a`
 <!--
 Si usáis IA: borrad la línea «No he usado IA.» y copiad el bloque de abajo una vez por cada uso,
 numerando las entradas (## Entrada 1, ## Entrada 2…). La entrada de ejemplo sin tocar no cuenta.

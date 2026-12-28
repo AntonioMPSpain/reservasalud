@@ -1,0 +1,34 @@
+== EVIDENCIA E10b · alumno=E006 · repo=AntonioMPSpain/reservasalud · rama=test/unitarias-dobles · commit=fa79b0d · hora=2026-12-28T22:54:08Z
+== QUÉ DEMUESTRA: Pruebas unitarias en verde con Docker parado
+== ORDEN: bash -c docker ps --format "{{.Names}}"; pytest -m "not caracterizacion" -v
+
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/antoniomp/reservasalud/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/antoniomp/reservasalud
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, cov-7.1.0, platformdirs-4.16.0
+collecting ... collected 48 items / 31 deselected / 17 selected
+
+tests/unit/test_api.py::test_salud_devuelve_ok PASSED                    [  5%]
+tests/unit/test_api.py::test_especialidades_devuelve_catalogo PASSED     [ 11%]
+tests/unit/test_api.py::test_cancelar_inexistente_traduce_a_404 PASSED   [ 17%]
+tests/unit/test_api.py::test_reservar_invalido_traduce_a_422 PASSED      [ 23%]
+tests/unit/test_api.py::test_sin_disponibilidad_traduce_a_409 PASSED     [ 29%]
+tests/unit/test_api.py::test_flujo_reservar_historial_y_cancelar_sin_docker PASSED [ 35%]
+tests/unit/test_casos_de_uso.py::test_reserva_asigna_primer_profesional_libre_y_notifica PASSED [ 41%]
+tests/unit/test_casos_de_uso.py::test_segunda_reserva_a_la_misma_hora_va_al_siguiente PASSED [ 47%]
+tests/unit/test_casos_de_uso.py::test_sin_profesionales_libres_lanza_error_y_no_envia_sms PASSED [ 52%]
+tests/unit/test_casos_de_uso.py::test_reserva_datos_no_validos_lanza_error_sin_sms PASSED [ 58%]
+tests/unit/test_casos_de_uso.py::test_cancelar_cita_inexistente_lanza_error PASSED [ 64%]
+tests/unit/test_casos_de_uso.py::test_cancelar_cita_pasada_lanza_error PASSED [ 70%]
+tests/unit/test_casos_de_uso.py::test_cancelar_cita_ya_cancelada_lanza_error PASSED [ 76%]
+tests/unit/test_casos_de_uso.py::test_cancelar_con_al_menos_24h_se_permite[24h01m] PASSED [ 82%]
+tests/unit/test_casos_de_uso.py::test_cancelar_con_al_menos_24h_se_permite[24h00m] PASSED [ 88%]
+tests/unit/test_casos_de_uso.py::test_cancelar_con_23h59m_se_rechaza_sin_sms PASSED [ 94%]
+tests/unit/test_casos_de_uso.py::test_consultar_historial_normaliza_espacios_y_ordena PASSED [100%]
+
+====================== 17 passed, 31 deselected in 1.00s =======================
+
+== CÓDIGO DE SALIDA: 0
