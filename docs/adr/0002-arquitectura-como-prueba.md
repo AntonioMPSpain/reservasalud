@@ -13,7 +13,7 @@ Tras migrar `citas-api` a arquitectura hexagonal (ADR-0001), dejar las reglas de
 3. **Prueba propia con el módulo `ast` de Python:** escribir un script a medida que recorra los archivos y compruebe los import.
 
 ## Decisión
-Elijo la opción 1 porque analiza el grafo completo de dependencias (detectando también *imports* transitivos), se configura de forma clara sin mantener código propio y se ejecuta en segundos tanto en local 
+Elijo la opción 1 porque analiza el grafo completo de dependencias (detectando también *imports* transitivos), se configura de forma clara sin mantener código propio y se ejecuta en segundos  
 
 ## Consecuencias
 - **Positivas:** las fronteras de la arquitectura hexagonal se validan en cada commit y PR de forma automática, evitando la degradación del diseño con el tiempo.

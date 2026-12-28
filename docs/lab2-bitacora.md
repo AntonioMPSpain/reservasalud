@@ -138,4 +138,20 @@ Navegador / curl  ──►  main.py (FastAPI)  ──►  ServicioCitas
 
 ## Sesión 3 (Partes G y H)
 
+### Parte G — Refactorización a puertos y adaptadores y pruebas unitarias con dobles
+- Refactorización por pasos (`G.2` a `G.6`) y retirada de `servicio_citas.py` manteniendo las 31 pruebas de caracterización en verde ([PR #17](https://github.com/AntonioMPSpain/reservasalud/pull/17), evidencia `E9`).
+- **Puertos y reloj (Paso G.2):** Las 3 flechas rojas del mapa de la Parte B pasaron a ser puertos: PostgreSQL en RepositorioCitas, SMTP/Mailpit en Notificador y el reloj del sistema en Reloj
+#### Medición de tiempos y coste de la pirámide (Paso G.8, evidencias `E10a` y `E10b`)
+- **Valores medidos (media de 5 ejecuciones, [PR #19](https://github.com/AntonioMPSpain/reservasalud/pull/19)):**
+  - Caracterización (`31` pruebas): media `10,411 s` → $t_c = 335{,}8\text{ ms/prueba}$.
+  - Unitarias sin Docker (`17` pruebas): media `0,284 s` → $t_u = 16{,}7\text{ ms/prueba}$ (`E10b`: `17 passed` con `docker ps` vacío).
+- **Cálculo para $N = 400$ pruebas ($f = 0{,}9$):**
+  - $T_{\text{todas}} = 400 \times 335{,}8\text{ ms} = 134\,320\text{ ms} = \mathbf{134{,}32\text{ s}}$.
+  - $T_{\text{pirámide}} = 0{,}9 \times 400 \times 16{,}7\text{ ms} + 0{,}1 \times 400 \times 335{,}8\text{ ms} = 6\,012 + 13\,432 = 19\,444\text{ ms} = \mathbf{19{,}44\text{ s}}$.
+  - Cociente: $134{,}32 / 19{,}444 \approx \mathbf{6{,}91}$ veces más rápida (comprobación: $1 < 6{,}91 < 335{,}8 / 16{,}7 \approx 20{,}11$).
+- **Interpretación (`RC-3` y determinismo de la regla de 24 h):** Se cumple ampliamente RC-3: la suite unitaria sin Docker tarda 0,284 s de media (muy por debajo del límite de < 5 s). Además, la regla de cancelación de 24 h es ya 100 % determinista, permitiendo probar sin fallos los valores límite exactos (24h01m, 24h00m y 23h59m).
+
+### Parte H — La arquitectura como prueba (`import-linter` y `ADR-0002`)
+- Tres contratos de arquitectura añadidos en `pyproject.toml`, prueba de fuego en rojo (`E11a`) y verde (`E11b`), y `docs/adr/0002-arquitectura-como-prueba.md` ([PR #21](https://github.com/AntonioMPSpain/reservasalud/pull/21)).
+- **Dependencias transitivas (Paso H.2):** Al importar smtplib y sqlalchemy únicamente en dominio/modelos.py, también se rompió el contrato de aplicacion/ porque los casos de uso importan el dominio y heredan esas dependencias. Esto demuestra que import-linter analiza el grafo completo y detecta acoplamientos transitivos .
 ## Sesión 4 (Partes I y J)
