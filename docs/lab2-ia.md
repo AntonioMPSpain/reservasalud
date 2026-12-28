@@ -53,6 +53,28 @@ Dónde lo usé (parte, archivo o pregunta): Parte F, Pasos F.2 y F.3 (docs/evide
 Propósito (para qué lo necesitaba): obtener la revisión asistida por IA sobre src/citas_api/servicio_citas.py que pide el Paso F.2 para compararla con mi revisión estructural y auditar sus comentarios
 Qué hace (con mis palabras; línea a línea si es corto): genera 14 observaciones de revisión sobre servicio_citas.py (SOLID, acoplamiento, concurrencia, N+1, fechas, seguridad, testabilidad y estilo) que luego audité contrastando 8 de ellas con el código real y las pruebas de caracterización en docs/revision-estructural.md
 Evidencia de ejecución: docs/evidencias/lab2/E8_revision-ia.md y tabla de auditoría en docs/revision-estructural.md
+
+## Entrada 6
+
+- **Herramienta:** Gemini 
+- **Prompt (literal, copiado tal cual):**
+  generame los casos de uso de src/citas_api/aplicacion/citas.py
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `src/citas_api/aplicacion/citas.py` (clases `CancelarCita` y `ConsultarHistorial`, completando `ReservarCita` de la guía)
+- **Dónde lo usé (parte, archivo o pregunta):** Parte G, Paso G.3, `src/citas_api/aplicacion/citas.py`
+- **Propósito (para qué lo necesitaba):** implementar los casos de uso `CancelarCita` y `ConsultarHistorial` inyectando los puertos del dominio y manteniendo exactamente el comportamiento heredado
+- **Qué hace (con mis palabras; línea a línea si es corto):**  `CancelarCita` busca la cita (404 si no existe), valida con `comprobar_cancelable` y el reloj inyectado, actualiza el estado a cancelada y envía el SMS; `ConsultarHistorial` quita espacios del teléfono y consulta el repositorio
+- **Evidencia de ejecución:** comprobación de importación y `ruff check src/citas_api/aplicacion/`, y pruebas de caracterización y unitarias en verde (evidencias `E9` y `E10b`)
+
+## Entrada 7
+
+- **Herramienta:** Gemini 
+- **Prompt (literal, copiado tal cual):**
+  Generame los 3 adaptadores del punto G.4
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** `src/citas_api/adaptadores/repositorio_sql.py`, `src/citas_api/adaptadores/notificador_smtp.py` y `src/citas_api/adaptadores/reloj_sistema.py`
+- **Dónde lo usé (parte, archivo o pregunta):** Parte G, Paso G.4, carpeta `src/citas_api/adaptadores/`
+- **Propósito (para qué lo necesitaba):** implementar los tres adaptadores concretos que cumplen los puertos del dominio (`RepositorioCitas`, `Notificador` y `Reloj`) usando consultas SQL parametrizadas y `with smtplib.SMTP(...)`
+- **Qué hace (con mis palabras; línea a línea si es corto):** Implementa los tres adaptadores concretos que cumplen los puertos del dominio: RepositorioCitasSQL gestiona la persistencia en PostgreSQL mediante SQLAlchemy usando consultas parametrizadas; NotificadorSMTP envía los correos/SMS de confirmación y cancelación cerrando la conexión de forma segura; y RelojSistema implementa el puerto del reloj devolviendo la hora actual.
+- **Evidencia de ejecución:** comprobación de importación, `ruff check src/citas_api/adaptadores/` y suite de caracterización en verde tras retirar `servicio_citas.py` (evidencia `E9`)
 <!--
 Si usáis IA: borrad la línea «No he usado IA.» y copiad el bloque de abajo una vez por cada uso,
 numerando las entradas (## Entrada 1, ## Entrada 2…). La entrada de ejemplo sin tocar no cuenta.
