@@ -16,4 +16,4 @@
 | E10a | Medición: cinco ejecuciones de cada suite | [E10a_20261228T225234Z.txt](E10a_20261228T225234Z.txt) | `fa79b0d` | [PR #19](https://github.com/AntonioMPSpain/reservasalud/pull/19) |
 | E10b | Pruebas unitarias en verde con Docker parado | [E10b_20261228T225408Z.txt](E10b_20261228T225408Z.txt) | `fa79b0d` | [PR #19](https://github.com/AntonioMPSpain/reservasalud/pull/19) |
 | E11a | Prueba de fuego: dos contratos rotos | [E11a_20261228T231417Z.txt](E11a_20261228T231417Z.txt) | `931ffdc` | [PR #21](https://github.com/AntonioMPSpain/reservasalud/pull/21) |
-| E11b | Tres contratos de arquitectura cumplidos | [E11b_20261228T231542Z.txt](E11b_20261228T231542Z.txt) | `931ffdc` | [PR #21](https://github.com/AntonioMPSpain/reservasalud/pull/21) |
+| E11b | Tres contratos de arquitectura cumplidos | [E11b_20261228T231542Z.txt](E11b_20261228T231542Z.txt) | `931ffdc` | [PR #21](https://github.com/AntonioMPSpain/reservasalud/pull/21) || E15 | Release v1.0.0 con notas y paquete de evidencias | [E15_20261229T001337Z.txt](E15_20261229T001337Z.txt) | `0390c45` | [Release v1.0.0](https://github.com/AntonioMPSpain/reservasalud/releases/tag/v1.0.0) |
